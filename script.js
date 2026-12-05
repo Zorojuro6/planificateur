@@ -1,6 +1,41 @@
 const formulaire = document.querySelector("#formulaire");
 const liste = document.querySelector("#liste");
-const taches = [];
+const CLE = "planificateur.taches";
+
+function tacheValide(t) {
+  return (
+    t !== null &&
+    typeof t === "object" &&
+    typeof t.titre === "string" &&
+    typeof t.echeance === "string" &&
+    typeof t.faite === "boolean"
+  );
+}
+
+function charger() {
+  try {
+    const brut = localStorage.getItem(CLE);
+    if (brut === null) {
+      return [];
+    }
+    const donnees = JSON.parse(brut);
+    return Array.isArray(donnees) ? donnees.filter(tacheValide) : [];
+  } catch (erreur) {
+    console.error(erreur);
+    return [];
+  }
+}
+
+const taches = charger();
+taches.sort((a, b) => a.echeance.localeCompare(b.echeance));
+
+function sauvegarder() {
+  try {
+    localStorage.setItem(CLE, JSON.stringify(taches));
+  } catch (erreur) {
+    console.error(erreur);
+  }
+}
 
 function aujourdhui() {
   const d = new Date();
@@ -29,6 +64,7 @@ function afficher() {
     caseFaite.setAttribute("aria-label", `Terminée : ${tache.titre}`);
     caseFaite.addEventListener("change", () => {
       tache.faite = caseFaite.checked;
+      sauvegarder();
       texte.textContent = libelle(tache);
       texte.classList.toggle("faite", tache.faite);
     });
@@ -38,6 +74,7 @@ function afficher() {
     boutonSupprimer.setAttribute("aria-label", `Supprimer : ${tache.titre}`);
     boutonSupprimer.addEventListener("click", () => {
       taches.splice(position, 1);
+      sauvegarder();
       afficher();
       document.querySelector("#titre").focus();
     });
@@ -53,7 +90,10 @@ formulaire.addEventListener("submit", (evenement) => {
     const echeance = document.querySelector("#echeance").value;
     taches.push({ titre, echeance, faite: false});
     taches.sort((a, b) => a.echeance.localeCompare(b.echeance));
+    sauvegarder();
     formulaire.reset();
     afficher();
 });
+
+afficher();
 
