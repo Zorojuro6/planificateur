@@ -1,3 +1,5 @@
+Français | [English](README.md)
+
 # Planificateur d'étude
 
 Petite application web pour noter ses tâches d'étude avec une date limite. Les tâches sont gardées dans le navigateur : elles sont toujours là quand on rouvre la page. Écrite en HTML, CSS et JavaScript, sans bibliothèque ni serveur.
